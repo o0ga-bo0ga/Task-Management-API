@@ -107,7 +107,7 @@ task-management-api/
 ├── k8s/                          # Kubernetes manifests
 │   ├── namespace.yml
 │   ├── configmap.yml             # Shared config (algorithm, service URLs)
-│   ├── secrets.yml               # DB URLs, SECRET_KEY, passwords
+│   ├── secrets.yml.example       # Template for secrets.yml (DB URLs, SECRET_KEY, passwords)
 │   ├── gateway.yml               # Gateway deployment + NodePort service
 │   ├── auth-service.yml          # Auth deployment + ClusterIP service
 │   ├── auth-db.yml               # Auth PostgreSQL + PVC
@@ -167,18 +167,24 @@ task-management-api/
    docker build --no-cache -t gateway:latest -f gateway/Dockerfile gateway/
    ```
 
-2. Apply manifests:
+2. Create your secrets file and fill in the values. It is gitignored:
+   ```bash
+   cp k8s/secrets.yml.example k8s/secrets.yml
+   python -c "import secrets; print(secrets.token_urlsafe(32))"   # use this as SECRET_KEY
+   ```
+
+3. Apply manifests:
    ```bash
    kubectl apply -f k8s/
    ```
 
-3. Run migrations:
+4. Run migrations:
    ```bash
    kubectl exec -n task-platform deploy/auth-service -- alembic upgrade head
    kubectl exec -n task-platform deploy/task-service -- alembic upgrade head
    ```
 
-4. Get the gateway URL:
+5. Get the gateway URL:
    ```bash
    minikube service gateway -n task-platform --url
    ```
